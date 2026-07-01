@@ -47,8 +47,8 @@ INSTALLED_APPS = [
     'accounts.apps.AccountsConfig',
     'departments.apps.DepartmentsConfig',
     'subjects.apps.SubjectsConfig',
-    'faculty.apps.FacultyConfig',
     'students.apps.StudentsConfig',
+    'marks.apps.MarksConfig',
     'uploads.apps.UploadsConfig',
     'reports.apps.ReportsConfig',
 ]
@@ -148,3 +148,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 CORS_ALLOWED_ORIGINS = [
     origin.strip() for origin in os.getenv('CORS_ALLOWED_ORIGINS', 'http://localhost:5173').split(',') if origin.strip()
 ]
+
+# Authentication
+AUTH_USER_MODEL = 'accounts.User'

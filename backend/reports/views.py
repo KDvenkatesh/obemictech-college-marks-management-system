@@ -1,10 +1,16 @@
 import os
 from django.http import FileResponse, Http404
 from django.conf import settings
-from rest_framework import views, permissions, status
+from rest_framework import views, permissions, status, generics
 from rest_framework.response import Response
 from .services import generate_official_report
 from .serializers import OfficialReportSerializer
+from .models import OfficialReport
+from departments.models import Department
+from subjects.models import Subject, SubjectAssignment
+from uploads.models import UploadHistory
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 class GenerateReportView(views.APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -46,3 +52,37 @@ class DownloadReportView(views.APIView):
         response = FileResponse(open(file_path, 'rb'), content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
         response['Content-Disposition'] = f'attachment; filename="{filename}"'
         return response
+
+class DashboardStatsView(views.APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        if request.user.role not in ['ADMIN', 'COUNSELOR', 'MANAGEMENT']:
+            return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
+
+        total_departments = Department.objects.count()
+        total_subjects = Subject.objects.count()
+        total_faculty = User.objects.filter(role='FACULTY').count()
+        total_assignments = SubjectAssignment.objects.count()
+
+        # Count completed uploads: distinct successful uploads per assignment per exam type
+        completed_uploads = UploadHistory.objects.filter(
+            upload_status=UploadHistory.UploadStatus.SUCCESS
+        ).values('subject_assignment', 'exam_type').distinct().count()
+
+        total_potential_uploads = total_assignments * 2
+        pending_uploads = max(0, total_potential_uploads - completed_uploads)
+
+        return Response({
+            "total_departments": total_departments,
+            "total_subjects": total_subjects,
+            "total_faculty": total_faculty,
+            "total_assignments": total_assignments,
+            "completed_uploads": completed_uploads,
+            "pending_uploads": pending_uploads
+        }, status=status.HTTP_200_OK)
+
+class GeneratedReportsListView(generics.ListAPIView):
+    queryset = OfficialReport.objects.all().order_by('-generated_at')
+    serializer_class = OfficialReportSerializer
+    permission_classes = [permissions.IsAuthenticated]

@@ -90,3 +90,43 @@ class UploadMid2View(views.APIView):
             return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
             return Response({"detail": f"An unexpected error occurred: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+from subjects.models import SubjectAssignment
+from .models import UploadHistory
+
+class UploadMonitoringView(views.APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        if request.user.role not in ['ADMIN', 'COUNSELOR', 'MANAGEMENT']:
+            return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
+
+        assignments = SubjectAssignment.objects.all().select_related('faculty', 'subject')
+        
+        success_uploads = UploadHistory.objects.filter(
+            upload_status=UploadHistory.UploadStatus.SUCCESS
+        ).values('subject_assignment_id', 'exam_type')
+
+        success_map = {}
+        for upload in success_uploads:
+            asg_id = upload['subject_assignment_id']
+            etype = upload['exam_type']
+            if asg_id not in success_map:
+                success_map[asg_id] = set()
+            success_map[asg_id].add(etype)
+
+        data = []
+        for asg in assignments:
+            asg_success = success_map.get(asg.id, set())
+            data.append({
+                "id": asg.id,
+                "faculty_name": f"{asg.faculty.first_name} {asg.faculty.last_name}".strip() or asg.faculty.username,
+                "subject_code": asg.subject.subject_code,
+                "subject_name": asg.subject.subject_name,
+                "section": asg.section,
+                "academic_year": asg.academic_year,
+                "semester": asg.semester,
+                "mid1_uploaded": 'MID1' in asg_success,
+                "mid2_uploaded": 'MID2' in asg_success
+            })
+        return Response(data, status=status.HTTP_200_OK)

@@ -39,7 +39,9 @@ const DashboardLayout = () => {
         { path: baseRoute, label: 'Dashboard', icon: Shield },
         { path: '/departments', label: 'Departments', icon: Building },
         { path: '/subjects', label: 'Subjects', icon: BookOpen },
+        { path: '/faculty-list', label: 'Faculty Members', icon: GraduationCap },
         { path: '/assignments', label: 'Subject Assignments', icon: Calendar },
+        { path: '/monitoring', label: 'Upload Monitoring', icon: Shield },
         { path: '/reports', label: 'Official Reports', icon: FileText },
       ];
     } else if (role === 'MANAGEMENT') {

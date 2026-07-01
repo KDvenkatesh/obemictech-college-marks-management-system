@@ -5,8 +5,18 @@ import { ToastProvider } from './contexts/ToastContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import DashboardLayout from './layouts/DashboardLayout';
 import Login from './pages/Login';
+
+// Import Admin pages
+import AdminDashboard from './pages/AdminDashboard';
+import Departments from './pages/Departments';
+import Subjects from './pages/Subjects';
+import Faculty from './pages/Faculty';
+import Assignments from './pages/Assignments';
+import UploadMonitoring from './pages/UploadMonitoring';
+import Reports from './pages/Reports';
+
+// Import stubs
 import { 
-  AdminDashboard, 
   CounselorDashboard, 
   ManagementDashboard, 
   FacultyDashboardPlaceholder 
@@ -46,9 +56,10 @@ function App() {
             {/* Public Login Route */}
             <Route path="/login" element={<Login />} />
 
-            {/* Protected Dashboard Routes */}
+            {/* Root Redirect Route */}
             <Route path="/" element={<RoleHomeRedirect />} />
             
+            {/* Secure Dashboard Scaffolding */}
             <Route
               element={
                 <ProtectedRoute>
@@ -56,6 +67,7 @@ function App() {
                 </ProtectedRoute>
               }
             >
+              {/* Dashboards based on roles */}
               <Route 
                 path="/faculty" 
                 element={
@@ -88,9 +100,59 @@ function App() {
                   </ProtectedRoute>
                 } 
               />
+
+              {/* Shared Administrative CRUD Panels */}
+              <Route 
+                path="/departments" 
+                element={
+                  <ProtectedRoute allowedRoles={['ADMIN', 'COUNSELOR']}>
+                    <Departments />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/subjects" 
+                element={
+                  <ProtectedRoute allowedRoles={['ADMIN', 'COUNSELOR']}>
+                    <Subjects />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/faculty-list" 
+                element={
+                  <ProtectedRoute allowedRoles={['ADMIN', 'COUNSELOR']}>
+                    <Faculty />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/assignments" 
+                element={
+                  <ProtectedRoute allowedRoles={['ADMIN', 'COUNSELOR']}>
+                    <Assignments />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/monitoring" 
+                element={
+                  <ProtectedRoute allowedRoles={['ADMIN', 'COUNSELOR', 'MANAGEMENT']}>
+                    <UploadMonitoring />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/reports" 
+                element={
+                  <ProtectedRoute allowedRoles={['ADMIN', 'COUNSELOR', 'MANAGEMENT']}>
+                    <Reports />
+                  </ProtectedRoute>
+                } 
+              />
             </Route>
 
-            {/* Fallback Catch-All Route */}
+            {/* Fallback Cath-all Route */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AuthProvider>

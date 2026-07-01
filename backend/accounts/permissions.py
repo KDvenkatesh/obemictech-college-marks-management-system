@@ -43,3 +43,14 @@ class IsManagement(permissions.BasePermission):
             request.user.is_authenticated and 
             request.user.role == 'MANAGEMENT'
         )
+
+class IsAdminOrCounselor(permissions.BasePermission):
+    """
+    Allows access to Admin and Counselor users.
+    """
+    def has_permission(self, request, view):
+        return (
+            request.user and 
+            request.user.is_authenticated and 
+            request.user.role in ['ADMIN', 'COUNSELOR']
+        )

@@ -29,3 +29,12 @@ class CurrentUserView(generics.RetrieveAPIView):
 
     def get_object(self):
         return self.request.user
+
+from django.contrib.auth import get_user_model
+from .permissions import IsAdminOrCounselor
+User = get_user_model()
+
+class FacultyListView(generics.ListAPIView):
+    queryset = User.objects.filter(role='FACULTY', is_active=True)
+    serializer_class = UserSerializer
+    permission_classes = [permissions.IsAuthenticated, IsAdminOrCounselor]

@@ -20,9 +20,11 @@ import FacultyDashboard from './pages/FacultyDashboard';
 import UploadHistory from './pages/UploadHistory';
 import GeneratedReports from './pages/GeneratedReports';
 
+// Import Counselor pages
+import CounselorDashboard from './pages/CounselorDashboard';
+
 // Import stubs
 import { 
-  CounselorDashboard, 
   ManagementDashboard
 } from './pages/RoleDashboards';
 

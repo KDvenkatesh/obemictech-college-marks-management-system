@@ -1,0 +1,38 @@
+# Byte-compiled / optimized / DLL files
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# Databases
+db.sqlite3
+db.sqlite3-journal
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# IDEs
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Project storage directories (Keep folder structure, ignore contents)
+uploads/*
+!uploads/.gitkeep
+generated_excels/*
+!generated_excels/.gitkeep
+media/*
+!media/.gitkeep
+static/*
+!static/.gitkeep

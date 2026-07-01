@@ -37,6 +37,16 @@ class UploadMid1View(views.APIView):
                 exam_type='MID1',
                 user=request.user
             )
+            from marks.services import process_marks_excel
+            success = process_marks_excel(record.id)
+            record.refresh_from_db()
+            
+            if not success:
+                return Response({
+                    "detail": "Excel template validated, but row-level marks verification failed.",
+                    "errors": record.remarks.split('\n')[1:] if record.remarks else []
+                }, status=status.HTTP_400_BAD_REQUEST)
+                
             serializer = UploadHistorySerializer(record)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         except ValueError as e:
@@ -64,6 +74,16 @@ class UploadMid2View(views.APIView):
                 exam_type='MID2',
                 user=request.user
             )
+            from marks.services import process_marks_excel
+            success = process_marks_excel(record.id)
+            record.refresh_from_db()
+            
+            if not success:
+                return Response({
+                    "detail": "Excel template validated, but row-level marks verification failed.",
+                    "errors": record.remarks.split('\n')[1:] if record.remarks else []
+                }, status=status.HTTP_400_BAD_REQUEST)
+                
             serializer = UploadHistorySerializer(record)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         except ValueError as e:

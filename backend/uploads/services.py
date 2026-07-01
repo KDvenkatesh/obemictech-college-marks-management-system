@@ -16,11 +16,11 @@ def generate_marks_template():
     ws.title = "Marks Entry"
     
     # Required template headers
-    headers = ["Roll Number", "Student Name", "CO1", "CO2", "CO3", "CO4", "CO5"]
+    headers = ["Roll Number", "Student Name", "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Quiz", "Assignment"]
     ws.append(headers)
     
     # Write a mock guidance row
-    ws.append(["20A91A0501", "Student Name Placeholder", 15, 12, 10, 14, 15])
+    ws.append(["20A91A0501", "Student Name Placeholder", 8, 7, 9, 6, 8, 8, 4.5, 5])
     
     buffer = io.BytesIO()
     wb.save(buffer)
@@ -79,7 +79,7 @@ def validate_and_save_upload(assignment_id, file, exam_type, user):
         
         # Read headers from row 1
         row_values = [cell.value for cell in ws[1] if cell.value is not None]
-        required_headers = ["Roll Number", "Student Name", "CO1", "CO2", "CO3", "CO4", "CO5"]
+        required_headers = ["Roll Number", "Student Name", "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Quiz", "Assignment"]
         cleaned_row = [str(val).strip() for val in row_values]
         
         # Check if all required headers exist

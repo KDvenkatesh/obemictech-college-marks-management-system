@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const client = axios.create({
-  baseURL: 'http://localhost:8000',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -32,7 +32,8 @@ client.interceptors.response.use(
       
       if (refresh) {
         try {
-          const res = await axios.post('http://localhost:8000/api/auth/token/refresh/', { refresh });
+          const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+          const res = await axios.post(`${apiBase}/api/auth/token/refresh/`, { refresh });
           const newAccess = res.data.access;
           localStorage.setItem('token', newAccess);
           

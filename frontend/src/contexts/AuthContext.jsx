@@ -9,7 +9,8 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (username, password) => {
     try {
-      const response = await axios.post('http://localhost:8000/api/auth/login/', { username, password });
+      const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+      const response = await axios.post(`${apiBase}/api/auth/login/`, { username, password });
       const { access, refresh, role, email, first_name, last_name } = response.data;
       
       localStorage.setItem('token', access);
@@ -32,8 +33,9 @@ export const AuthProvider = ({ children }) => {
     const token = localStorage.getItem('token');
     if (refresh && token) {
       try {
+        const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:8000';
         await axios.post(
-          'http://localhost:8000/api/auth/logout/', 
+          `${apiBase}/api/auth/logout/`, 
           { refresh },
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -53,8 +55,8 @@ export const AuthProvider = ({ children }) => {
       if (token && cachedUser) {
         try {
           setUser(JSON.parse(cachedUser));
-          // Proactively verify the token status against backend profile
-          const res = await axios.get('http://localhost:8000/api/auth/me/', {
+          const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+          const res = await axios.get(`${apiBase}/api/auth/me/`, {
             headers: { Authorization: `Bearer ${token}` }
           });
           setUser(res.data);

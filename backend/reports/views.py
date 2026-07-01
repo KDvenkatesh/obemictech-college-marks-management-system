@@ -10,7 +10,18 @@ from departments.models import Department
 from subjects.models import Subject, SubjectAssignment
 from uploads.models import UploadHistory
 from django.contrib.auth import get_user_model
+from accounts.permissions import IsAdminCounselorOrManagement, IsFaculty
 User = get_user_model()
+
+
+def can_access_assignment(user, assignment):
+    if user.role == 'FACULTY':
+        return assignment.faculty_id == user.id
+    return user.role in ['ADMIN', 'COUNSELOR', 'MANAGEMENT']
+
+
+def can_access_report(user, report):
+    return can_access_assignment(user, report.subject_assignment)
 
 class GenerateReportView(views.APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -25,12 +36,18 @@ class GenerateReportView(views.APIView):
             return Response({"detail": "exam_type must be 'MID1' or 'MID2'."}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
+            assignment = SubjectAssignment.objects.get(id=assignment_id)
+            if not can_access_assignment(request.user, assignment):
+                return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
+
             report, warnings = generate_official_report(assignment_id, exam_type)
             serializer = OfficialReportSerializer(report)
             return Response({
                 "report": serializer.data,
                 "warnings": warnings
             }, status=status.HTTP_201_CREATED)
+        except SubjectAssignment.DoesNotExist:
+            return Response({"detail": "Subject assignment does not exist."}, status=status.HTTP_400_BAD_REQUEST)
         except ValueError as e:
             return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
@@ -44,6 +61,13 @@ class DownloadReportView(views.APIView):
         clean_filename = os.path.basename(filename)
         if clean_filename != filename:
             return Response({"detail": "Invalid filename syntax."}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            report = OfficialReport.objects.select_related('subject_assignment__faculty').get(generated_filename=clean_filename)
+        except OfficialReport.DoesNotExist:
+            raise Http404("Report record does not exist.")
+        if not can_access_report(request.user, report):
+            return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
             
         file_path = os.path.join(settings.BASE_DIR.parent, 'generated_excels', filename)
         if not os.path.exists(file_path):
@@ -54,11 +78,9 @@ class DownloadReportView(views.APIView):
         return response
 
 class DashboardStatsView(views.APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAdminCounselorOrManagement]
 
     def get(self, request):
-        if request.user.role not in ['ADMIN', 'COUNSELOR', 'MANAGEMENT']:
-            return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
 
         total_departments = Department.objects.count()
         total_subjects = Subject.objects.count()
@@ -83,15 +105,23 @@ class DashboardStatsView(views.APIView):
         }, status=status.HTTP_200_OK)
 
 class GeneratedReportsListView(generics.ListAPIView):
-    queryset = OfficialReport.objects.all().order_by('-generated_at')
     serializer_class = OfficialReportSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAdminCounselorOrManagement]
+
+    def get_queryset(self):
+        return OfficialReport.objects.select_related(
+            'subject_assignment__faculty',
+            'subject_assignment__subject__department',
+        ).order_by('-generated_at')
 
 class FacultyReportsListView(generics.ListAPIView):
     serializer_class = OfficialReportSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsFaculty]
 
     def get_queryset(self):
-        return OfficialReport.objects.filter(
+        return OfficialReport.objects.select_related(
+            'subject_assignment__faculty',
+            'subject_assignment__subject__department',
+        ).filter(
             subject_assignment__faculty=self.request.user
         ).order_by('-generated_at')

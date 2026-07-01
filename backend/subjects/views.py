@@ -1,7 +1,7 @@
 from rest_framework import generics, permissions, viewsets
 from .models import Subject, SubjectAssignment
 from .serializers import SubjectSerializer, SubjectAssignmentSerializer
-from accounts.permissions import IsAdminOrCounselor
+from accounts.permissions import IsAdminCounselorOrManagement, IsAdminOrCounselor
 
 class FacultyAssignmentsView(generics.ListAPIView):
     serializer_class = SubjectAssignmentSerializer
@@ -19,7 +19,7 @@ class SubjectViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         if self.action in ['list', 'retrieve']:
-            return [permissions.IsAuthenticated()]
+            return [IsAdminOrCounselor()]
         return [IsAdminOrCounselor()]
 
 class SubjectAssignmentViewSet(viewsets.ModelViewSet):
@@ -28,5 +28,8 @@ class SubjectAssignmentViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         if self.action in ['list', 'retrieve']:
-            return [permissions.IsAuthenticated()]
+            return [IsAdminCounselorOrManagement()]
         return [IsAdminOrCounselor()]
+
+    def perform_create(self, serializer):
+        serializer.save(assigned_by=self.request.user)

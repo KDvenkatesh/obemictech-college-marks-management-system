@@ -166,7 +166,7 @@ const Assignments = () => {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filtered.map((asg) => {
-            const facName = `${asg.faculty_detail.first_name} ${asg.faculty_detail.last_name}`.strip() || asg.faculty_detail.username;
+            const facName = `${asg.faculty_detail.first_name || ''} ${asg.faculty_detail.last_name || ''}`.trim() || asg.faculty_detail.username;
             return (
               <div 
                 key={asg.id}

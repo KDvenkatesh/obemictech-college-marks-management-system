@@ -1,14 +1,27 @@
 from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
 from rest_framework import views, permissions, status, generics
 from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser
 from .services import generate_marks_template, validate_and_save_upload
 from .serializers import UploadHistorySerializer
+from accounts.permissions import IsAdminCounselorOrManagement, IsFaculty
+from subjects.models import SubjectAssignment
 
 class DownloadTemplateView(views.APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
+        assignment_id = request.query_params.get('assignment_id')
+        if not assignment_id:
+            return Response({"detail": "assignment_id is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        assignment = get_object_or_404(SubjectAssignment, id=assignment_id)
+        if request.user.role == 'FACULTY' and assignment.faculty_id != request.user.id:
+            return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
+        if request.user.role not in ['FACULTY', 'ADMIN', 'COUNSELOR', 'MANAGEMENT']:
+            return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
+
         buffer = generate_marks_template()
         response = HttpResponse(
             buffer.getvalue(),
@@ -18,7 +31,7 @@ class DownloadTemplateView(views.APIView):
         return response
 
 class UploadMid1View(views.APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsFaculty]
     parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request):
@@ -55,7 +68,7 @@ class UploadMid1View(views.APIView):
             return Response({"detail": f"An unexpected error occurred: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class UploadMid2View(views.APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsFaculty]
     parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request):
@@ -91,15 +104,12 @@ class UploadMid2View(views.APIView):
         except Exception as e:
             return Response({"detail": f"An unexpected error occurred: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-from subjects.models import SubjectAssignment
 from .models import UploadHistory
 
 class UploadMonitoringView(views.APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAdminCounselorOrManagement]
 
     def get(self, request):
-        if request.user.role not in ['ADMIN', 'COUNSELOR', 'MANAGEMENT']:
-            return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
 
         assignments = SubjectAssignment.objects.all().select_related('faculty', 'subject')
         
@@ -134,7 +144,7 @@ class UploadMonitoringView(views.APIView):
 
 class FacultyUploadHistoryView(generics.ListAPIView):
     serializer_class = UploadHistorySerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsFaculty]
 
     def get_queryset(self):
         return UploadHistory.objects.filter(faculty=self.request.user).order_by('-uploaded_at')

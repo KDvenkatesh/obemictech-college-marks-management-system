@@ -93,6 +93,7 @@ def process_marks_excel(upload_history_id):
             name_str = str(student_name).strip()
 
             # Clean and validate marks
+            row_error_count = len(errors)
             q1 = clean_decimal(q1_val, "Q1", idx, 10)
             q2 = clean_decimal(q2_val, "Q2", idx, 10)
             q3 = clean_decimal(q3_val, "Q3", idx, 10)
@@ -103,7 +104,7 @@ def process_marks_excel(upload_history_id):
             assignment = clean_decimal(assignment_val, "Assignment", idx, 5)
 
             # If there are already validation errors on this row, skip calculations
-            if len(errors) > 0:
+            if len(errors) > row_error_count:
                 continue
 
             # Calculations

@@ -3,7 +3,8 @@ from rest_framework.views import APIView
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
-from .serializers import CustomTokenObtainPairSerializer, UserSerializer
+from django.contrib.auth import get_user_model
+from .serializers import CustomTokenObtainPairSerializer, UserSerializer, FacultyAdminSerializer
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
@@ -30,11 +31,59 @@ class CurrentUserView(generics.RetrieveAPIView):
     def get_object(self):
         return self.request.user
 
-from django.contrib.auth import get_user_model
 from .permissions import IsAdminOrCounselor
 User = get_user_model()
 
-class FacultyListView(generics.ListAPIView):
-    queryset = User.objects.filter(role='FACULTY', is_active=True)
-    serializer_class = UserSerializer
+class FacultyListView(APIView):
     permission_classes = [permissions.IsAuthenticated, IsAdminOrCounselor]
+
+    def get(self, request):
+        faculty = User.objects.filter(role='FACULTY').order_by('username')
+        data = UserSerializer(faculty, many=True).data
+        return Response(data)
+
+    def post(self, request):
+        serializer = FacultyAdminSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
+
+
+class FacultyDetailView(APIView):
+    permission_classes = [permissions.IsAuthenticated, IsAdminOrCounselor]
+
+    def get_object(self, pk):
+        return User.objects.get(pk=pk, role='FACULTY')
+
+    def patch(self, request, pk):
+        user = self.get_object(pk)
+        serializer = FacultyAdminSerializer(user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        return Response(UserSerializer(user).data)
+
+    def delete(self, request, pk):
+        user = self.get_object(pk)
+        user.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class FacultyPasswordResetView(APIView):
+    permission_classes = [permissions.IsAuthenticated, IsAdminOrCounselor]
+
+    def post(self, request, pk):
+        user = User.objects.get(pk=pk, role='FACULTY')
+        password = request.data.get('password') or 'Temp@12345'
+        user.set_password(password)
+        user.save(update_fields=['password'])
+        return Response({"detail": "Password reset successfully."}, status=status.HTTP_200_OK)
+
+
+class FacultyToggleActiveView(APIView):
+    permission_classes = [permissions.IsAuthenticated, IsAdminOrCounselor]
+
+    def post(self, request, pk):
+        user = User.objects.get(pk=pk, role='FACULTY')
+        user.is_active = not user.is_active
+        user.save(update_fields=['is_active'])
+        return Response(UserSerializer(user).data, status=status.HTTP_200_OK)

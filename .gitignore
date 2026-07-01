@@ -36,3 +36,22 @@ media/*
 !media/.gitkeep
 static/*
 !static/.gitkeep
+# Logs
+*.log
+logs/
+backend/logs/
+
+# SQLite test databases
+*.sqlite3
+backend/*.sqlite3
+
+# React
+frontend/node_modules/
+frontend/dist/
+
+# Python cache
+**/__pycache__/
+
+# OS files
+.DS_Store
+Thumbs.db

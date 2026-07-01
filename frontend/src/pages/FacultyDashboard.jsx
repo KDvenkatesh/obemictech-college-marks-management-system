@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import client from '../api/client';
 import { useToast } from '../hooks/useToast';
 import UploadModal from '../components/UploadModal';
-import { FileSpreadsheet, Upload, BookOpen, Download, HelpCircle, X, ChevronRight, AlertTriangle } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Download, FileSpreadsheet, Loader2, Upload, X } from 'lucide-react';
 
 const FacultyDashboard = () => {
   const [assignments, setAssignments] = useState([]);
@@ -87,9 +87,9 @@ const FacultyDashboard = () => {
       });
       const { report, warnings: warnList } = res.data;
       setSuccessReport(report);
-      setWarnings(warnList);
+      setWarnings(warnList || []);
       
-      if (warnList.length > 0) {
+      if ((warnList || []).length > 0) {
         addToast("Report generated with some warnings for missing students.", "warning");
       } else {
         addToast("Official report compiled successfully.", "success");
@@ -209,6 +209,7 @@ const FacultyDashboard = () => {
         onClose={() => setUploadOpen(false)}
         assignmentId={selectedAsgId}
         examType={selectedExamType}
+        onSuccess={fetchAssignments}
       />
 
       {/* Generate Report Selection Modal */}

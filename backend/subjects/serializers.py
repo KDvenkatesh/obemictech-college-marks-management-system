@@ -29,4 +29,4 @@ class SubjectAssignmentSerializer(serializers.ModelSerializer):
             'assigned_by_detail', 'assigned_date', 'is_active', 
             'created_at', 'updated_at'
         ]
-        read_only_fields = ['id', 'assigned_date', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'assigned_by', 'assigned_date', 'created_at', 'updated_at']

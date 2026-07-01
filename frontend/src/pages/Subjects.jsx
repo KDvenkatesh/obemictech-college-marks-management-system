@@ -376,7 +376,9 @@ const Subjects = () => {
                     className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-xs px-3 py-2.5 rounded-xl focus:outline-none focus:border-indigo-500"
                   >
                     <option value="THEORY">Theory</option>
-                    <option value="LAB">Lab</option>
+                    <option value="PRACTICAL">Practical</option>
+                    <option value="SEMINAR">Seminar</option>
+                    <option value="PROJECT">Project</option>
                   </select>
                 </div>
               </div>

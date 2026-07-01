@@ -1,4 +1,4 @@
-from rest_framework import viewsets, permissions
+from rest_framework import viewsets
 from .models import Department
 from .serializers import DepartmentSerializer
 from accounts.permissions import IsAdminOrCounselor
@@ -8,6 +8,4 @@ class DepartmentViewSet(viewsets.ModelViewSet):
     serializer_class = DepartmentSerializer
 
     def get_permissions(self):
-        if self.action in ['list', 'retrieve']:
-            return [permissions.IsAuthenticated()]
         return [IsAdminOrCounselor()]

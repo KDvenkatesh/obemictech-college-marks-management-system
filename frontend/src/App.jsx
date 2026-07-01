@@ -23,10 +23,8 @@ import GeneratedReports from './pages/GeneratedReports';
 // Import Counselor pages
 import CounselorDashboard from './pages/CounselorDashboard';
 
-// Import stubs
-import { 
-  ManagementDashboard
-} from './pages/RoleDashboards';
+// Import Management pages
+import ManagementDashboard from './pages/ManagementDashboard';
 
 // Redirect user dynamically from root "/" to their role's home dashboard
 const RoleHomeRedirect = () => {

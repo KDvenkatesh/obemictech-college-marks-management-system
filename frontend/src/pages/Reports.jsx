@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import client from '../api/client';
 import { useToast } from '../hooks/useToast';
+import { AuthContext } from '../contexts/AuthContext';
 import { FileDown, FileText, CheckCircle, AlertTriangle, Loader2 } from 'lucide-react';
 
 const Reports = () => {
+  const { user } = useContext(AuthContext);
   const [assignments, setAssignments] = useState([]);
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,6 +19,8 @@ const Reports = () => {
   const [warnings, setWarnings] = useState([]);
 
   const { addToast } = useToast();
+  
+  const isManagement = user?.role === 'MANAGEMENT';
 
   const loadData = async () => {
     setLoading(true);
@@ -44,6 +48,7 @@ const Reports = () => {
 
   const handleGenerate = async (e) => {
     e.preventDefault();
+    if (isManagement) return;
     if (!formAsg) {
       addToast("Please select a subject assignment mapping.", "warning");
       return;
@@ -104,11 +109,12 @@ const Reports = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Generator Controls */}
-        <div className="lg:col-span-1 bg-slate-900 border border-slate-800/80 p-6 rounded-2xl shadow-xl flex flex-col gap-5 h-max">
-          <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-            <FileText size={16} className="text-indigo-400" />
-            <span>Generate Report</span>
-          </h3>
+        {!isManagement && (
+          <div className="lg:col-span-1 bg-slate-900 border border-slate-800/80 p-6 rounded-2xl shadow-xl flex flex-col gap-5 h-max">
+            <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+              <FileText size={16} className="text-indigo-400" />
+              <span>Generate Report</span>
+            </h3>
 
           <form onSubmit={handleGenerate} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
@@ -169,9 +175,10 @@ const Reports = () => {
             </div>
           )}
         </div>
+        )}
 
         {/* Generated Files Table */}
-        <div className="lg:col-span-2 bg-slate-900 border border-slate-800/80 p-6 rounded-2xl shadow-xl flex flex-col gap-4">
+        <div className={`${isManagement ? 'lg:col-span-3' : 'lg:col-span-2'} bg-slate-900 border border-slate-800/80 p-6 rounded-2xl shadow-xl flex flex-col gap-4`}>
           <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider">
             Generated Reports
           </h3>

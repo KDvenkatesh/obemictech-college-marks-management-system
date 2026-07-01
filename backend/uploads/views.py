@@ -123,6 +123,7 @@ class UploadMonitoringView(views.APIView):
                 "faculty_name": f"{asg.faculty.first_name} {asg.faculty.last_name}".strip() or asg.faculty.username,
                 "subject_code": asg.subject.subject_code,
                 "subject_name": asg.subject.subject_name,
+                "department_code": asg.subject.department.department_code,
                 "section": asg.section,
                 "academic_year": asg.academic_year,
                 "semester": asg.semester,

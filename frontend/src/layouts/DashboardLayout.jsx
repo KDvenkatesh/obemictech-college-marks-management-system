@@ -31,6 +31,8 @@ const DashboardLayout = () => {
     if (role === 'FACULTY') {
       return [
         { path: '/faculty', label: 'My Subjects', icon: BookOpen },
+        { path: '/upload-history', label: 'Upload History', icon: Calendar },
+        { path: '/my-reports', label: 'Generated Reports', icon: FileText },
       ];
     } else if (role === 'ADMIN' || role === 'COUNSELOR') {
       // Map routes for Admin & Counselor CRUD actions

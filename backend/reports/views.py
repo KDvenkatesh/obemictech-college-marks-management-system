@@ -86,3 +86,12 @@ class GeneratedReportsListView(generics.ListAPIView):
     queryset = OfficialReport.objects.all().order_by('-generated_at')
     serializer_class = OfficialReportSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+class FacultyReportsListView(generics.ListAPIView):
+    serializer_class = OfficialReportSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return OfficialReport.objects.filter(
+            subject_assignment__faculty=self.request.user
+        ).order_by('-generated_at')

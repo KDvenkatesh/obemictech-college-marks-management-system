@@ -1,5 +1,5 @@
 from django.http import HttpResponse
-from rest_framework import views, permissions, status
+from rest_framework import views, permissions, status, generics
 from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser
 from .services import generate_marks_template, validate_and_save_upload
@@ -130,3 +130,10 @@ class UploadMonitoringView(views.APIView):
                 "mid2_uploaded": 'MID2' in asg_success
             })
         return Response(data, status=status.HTTP_200_OK)
+
+class FacultyUploadHistoryView(generics.ListAPIView):
+    serializer_class = UploadHistorySerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return UploadHistory.objects.filter(faculty=self.request.user).order_by('-uploaded_at')

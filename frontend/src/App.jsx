@@ -15,11 +15,15 @@ import Assignments from './pages/Assignments';
 import UploadMonitoring from './pages/UploadMonitoring';
 import Reports from './pages/Reports';
 
+// Import Faculty pages
+import FacultyDashboard from './pages/FacultyDashboard';
+import UploadHistory from './pages/UploadHistory';
+import GeneratedReports from './pages/GeneratedReports';
+
 // Import stubs
 import { 
   CounselorDashboard, 
-  ManagementDashboard, 
-  FacultyDashboardPlaceholder 
+  ManagementDashboard
 } from './pages/RoleDashboards';
 
 // Redirect user dynamically from root "/" to their role's home dashboard
@@ -72,7 +76,23 @@ function App() {
                 path="/faculty" 
                 element={
                   <ProtectedRoute allowedRoles={['FACULTY']}>
-                    <FacultyDashboardPlaceholder />
+                    <FacultyDashboard />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/upload-history" 
+                element={
+                  <ProtectedRoute allowedRoles={['FACULTY']}>
+                    <UploadHistory />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/my-reports" 
+                element={
+                  <ProtectedRoute allowedRoles={['FACULTY']}>
+                    <GeneratedReports />
                   </ProtectedRoute>
                 } 
               />
